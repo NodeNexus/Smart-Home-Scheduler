@@ -1,60 +1,58 @@
-# Smart Home Scheduler 🕰️
+# Home scheduler
 
-A project to automate home appliance control using a Real-Time Clock (RTC) and a Wi-Fi enabled microcontroller (ESP32) for easy web-based configuration.
+Two daily periods for one appliance, kept on time by the internet, with a switch for exceptions.
 
-## Overview
+**[Try it in your browser](https://nodenexus.github.io/Smart-Home-Scheduler/)**
 
-This system allows users to set two distinct daily ON/OFF schedules for a home appliance (e.g., a lamp, a water heater, or a fan) via a local web interface. The ESP32 acts as both the timekeeper (using NTP or an external RTC) and the web server, controlling a relay module connected to the appliance.
+[![Home scheduler, shown in its browser demo](https://nodenexus.github.io/Smart-Home-Scheduler/preview.png)](https://nodenexus.github.io/Smart-Home-Scheduler/)
 
-## Features
+## What it does
 
-* **Accurate Timekeeping:** Utilizes Network Time Protocol (**NTP**) for accurate time synchronization (can be adapted for a hardware **DS3231 RTC** module).
-* **Web-based Configuration:** Configure the two daily schedules (ON/OFF hours) using a responsive local web page.
-* **Two Independent Schedules:** Supports two separate time blocks for operation (e.g., morning and evening).
-* **Real-time Status:** Displays the current appliance status and the running schedule on the web page.
-* **Safety:** Client-side validation for time inputs.
+- Switches a relay for two periods a day, including ones that run past midnight.
+- Gets the time from the internet, so there is no clock module to buy or set.
+- Lets you switch by hand. The override ends at the next scheduled change.
+- Remembers the periods after a power cut.
 
-## Hardware Requirements
+## Parts
 
-| Component | Quantity | Notes |
-| :--- | :--- | :--- |
-| **ESP32** or **ESP8266** | 1 | Microcontroller with built-in Wi-Fi. |
-| **1-Channel Relay Module** | 1 | To safely switch the AC appliance power. |
-| **DS3231 RTC Module** (Optional) | 1 | Recommended for reliable timekeeping without continuous internet. |
-| **Jumper Wires** | Various | |
-| **Power Supply** | 1 | Appropriate power supply for the microcontroller. |
+- ESP32 dev board
+- Relay board
 
-## Wiring Diagram
+## Wiring
 
-1.  **Relay Module Connection:**
-    * **VCC** $\rightarrow$ **ESP32 5V** (or V-IN, check module specs)
-    * **GND** $\rightarrow$ **ESP32 GND**
-    * **IN** $\rightarrow$ **ESP32 GPIO 27** (`RELAY_PIN` in code)
-    * **Appliance:** Connect the appliance power line through the relay's **Common (COM)** and **Normally Open (NO)** terminals.
+| Part | Pin | Board |
+|---|---|---|
+| Relay | IN | GPIO27 |
 
-2.  **RTC Module Connection (If used):**
-    * **VCC** $\rightarrow$ **ESP32 3.3V**
-    * **GND** $\rightarrow$ **ESP32 GND**
-    * **SDA** $\rightarrow$ **ESP32 SDA (GPIO 21)**
-    * **SCL** $\rightarrow$ **ESP32 SCL (GPIO 22)**
+Relay board to 5 V and GND.
 
-## Software Setup and Installation
+## Build it
 
-1.  **Arduino IDE:** Ensure you have the ESP32/ESP8266 boards installed.
-2.  **Libraries:**
-    * `WiFi.h` (Built-in)
-    * `WebServer.h` (Built-in to ESP32/ESP8266 Core)
-    * `TimeLib.h` (Install via Library Manager)
-3.  **Configuration:**
-    * Update the `ssid` and `password` variables in the code with your local Wi-Fi credentials.
-    * Adjust the `RELAY_PIN` if you use a different GPIO pin.
-4.  **Upload:** Connect the ESP32 and upload the code.
-5.  **Access:** Open the Serial Monitor to find the assigned **IP Address** (e.g., `192.168.1.100`). Open this IP in any web browser on the same network to access the scheduler interface.
+1. Next to `Smart-Home-Scheduler.ino`, copy `secrets.example.h` to `secrets.h` and put your Wi-Fi name and password in it. Git ignores that file.
+2. Open `Smart-Home-Scheduler.ino` in the Arduino IDE, choose the board **ESP32 Dev Module** and upload.
+3. Open the Serial Monitor at 115200 baud. It prints the address to open on your phone.
+4. Set `TIMEZONE` if you are not in India.
 
-## Usage
+Libraries, from the Arduino Library Manager: ArduinoJson 7.4.3.
 
-1.  Access the web interface using the IP address.
-2.  View the **Current Status** and **Simulated Time**.
-3.  Enter your desired **ON/OFF hours** (in 24-hour format, e.g., 7 for 7 AM, 18 for 6 PM).
-4.  Click **"Update Schedule"** to save the new times to the device.
-5.  The ESP32 will continuously monitor the time and toggle the relay accordingly.
+## Settings
+
+At the top of `Smart-Home-Scheduler.ino`:
+
+| Setting | Default | What it does |
+|---|---|---|
+| `TIMEZONE` | IST-5:30 | Time zone in POSIX format. |
+| `RELAY_ON` | HIGH | Use `LOW` for relay boards that switch on a low signal. |
+
+## Tested
+
+The sketch compiles for the **ESP32 Dev Module** (esp32:esp32 4.0.0), and GitHub compiles it again on every push. The code was rewritten in December 2026 and has not run on a real board since. Check the wiring and try it without a load first.
+
+## Good to know
+
+- Nothing is scheduled until the board has reached the internet once. For an offline timer see [HomeApplianceScheduler](https://github.com/NodeNexus/HomeApplianceScheduler).
+- Relays that switch mains voltage need an enclosure, a fuse and someone who knows mains wiring.
+
+## Licence
+
+[MIT](LICENSE)
